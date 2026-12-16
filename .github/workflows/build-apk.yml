@@ -22,7 +22,7 @@ jobs:
           ZIP_FILE=$(find . -maxdepth 1 -name "*.zip" | head -n 1)
 
           if [ -n "$ZIP_FILE" ]; then
-            echo "📦 Найден архив: $ZIP_FILE — распаковываю..."
+            echo "Найден архив: $ZIP_FILE — распаковываю..."
             mkdir -p _unpacked
             unzip -o "$ZIP_FILE" -d _unpacked
 
@@ -37,17 +37,17 @@ jobs:
             fi
             rm -rf _unpacked
           else
-            echo "📁 ZIP-архив не найден, собираю проект из файлов репозитория."
+            echo "ZIP-архив не найден, собираю проект из файлов репозитория."
           fi
 
-          # Гарантируем, что веб-файлы лежат в www/index.html
+          # Гарантируем актуальный www/index.html
           mkdir -p www
-          if [ ! -f "www/index.html" ] && [ -f "index.html" ]; then
-            cp index.html www/index.html
+          if [ -f "index.html" ]; then
+            cp -f index.html www/index.html
           fi
 
           if [ ! -f "www/index.html" ]; then
-            echo "❌ Ошибка: не найден www/index.html (или index.html внутри ZIP)!"
+            echo "Ошибка: не найден www/index.html (или index.html внутри ZIP)!"
             exit 1
           fi
 
@@ -56,7 +56,7 @@ jobs:
             cat << 'EOF' > package.json
           {
             "name": "html-studio-mobile",
-            "version": "1.0.0",
+            "version": "2.0.0",
             "private": true,
             "dependencies": {
               "@capacitor/android": "^8.0.0",
@@ -77,7 +77,7 @@ jobs:
             "appName": "HTML Studio",
             "webDir": "www",
             "android": {
-              "backgroundColor": "#0f1117",
+              "backgroundColor": "#111214",
               "allowMixedContent": true
             }
           }
@@ -119,95 +119,34 @@ jobs:
 
           npm install --no-save @capacitor/assets@^4.0.0 sharp
 
-          # Если своей иконки нет — автоматически рисуем иконку HTML Studio (</> на градиенте)
+          # Если своей иконки нет — рисуем строгую иконку HTML Studio в стиле приложения
           if [ ! -f "assets/logo.png" ] && [ ! -f "assets/logo.svg" ] && [ ! -f "assets/icon.png" ] && [ ! -f "assets/icon.svg" ] && [ ! -f "assets/icon-only.png" ]; then
-            echo "🎨 Генерирую фирменную иконку HTML Studio..."
+            echo "Генерирую иконку и splash-экран HTML Studio..."
             node << 'NODE_EOF'
           const sharp = require('sharp');
 
           const bgSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-            <defs>
-              <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#3730a3"/>
-                <stop offset="42%" stop-color="#6366f1"/>
-                <stop offset="100%" stop-color="#22d3ee"/>
-              </linearGradient>
-              <radialGradient id="glow" cx="24%" cy="20%" r="65%">
-                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.24"/>
-                <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
-              </radialGradient>
-              <radialGradient id="shade" cx="85%" cy="88%" r="60%">
-                <stop offset="0%" stop-color="#0f1117" stop-opacity="0.28"/>
-                <stop offset="100%" stop-color="#0f1117" stop-opacity="0"/>
-              </radialGradient>
-            </defs>
-            <rect width="1024" height="1024" fill="url(#bg)"/>
-            <rect width="1024" height="1024" fill="url(#glow)"/>
-            <rect width="1024" height="1024" fill="url(#shade)"/>
+            <rect width="1024" height="1024" fill="#181a1e"/>
           </svg>`;
 
           const fgPaths = `
-            <g fill="none" stroke="#0f1117" stroke-opacity="0.24" stroke-width="76" stroke-linecap="round" stroke-linejoin="round" transform="translate(0, 18)">
-              <path d="M346 372 L206 512 L346 652"/>
-              <path d="M678 372 L818 512 L678 652"/>
-              <path d="M562 318 L462 706"/>
+            <g fill="none" stroke="#e6e8ec" stroke-width="68" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M356 368 L212 512 L356 656"/>
+              <path d="M668 368 L812 512 L668 656"/>
             </g>
-            <g fill="none" stroke="#ffffff" stroke-width="70" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M346 372 L206 512 L346 652"/>
-              <path d="M678 372 L818 512 L678 652"/>
-              <path d="M562 318 L462 706"/>
-            </g>`;
+            <path d="M560 316 L464 708" fill="none" stroke="#2f7cf6" stroke-width="68" stroke-linecap="round"/>`;
 
           const fgSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">${fgPaths}</svg>`;
 
           const fullSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-            <defs>
-              <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#3730a3"/>
-                <stop offset="42%" stop-color="#6366f1"/>
-                <stop offset="100%" stop-color="#22d3ee"/>
-              </linearGradient>
-              <radialGradient id="glow" cx="24%" cy="20%" r="65%">
-                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.24"/>
-                <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
-              </radialGradient>
-              <radialGradient id="shade" cx="85%" cy="88%" r="60%">
-                <stop offset="0%" stop-color="#0f1117" stop-opacity="0.28"/>
-                <stop offset="100%" stop-color="#0f1117" stop-opacity="0"/>
-              </radialGradient>
-            </defs>
-            <rect width="1024" height="1024" fill="url(#bg)"/>
-            <rect width="1024" height="1024" fill="url(#glow)"/>
-            <rect width="1024" height="1024" fill="url(#shade)"/>
+            <rect width="1024" height="1024" fill="#181a1e"/>
             ${fgPaths}
           </svg>`;
 
           const splashSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="2732" height="2732" viewBox="0 0 2732 2732">
-            <defs>
-              <radialGradient id="amb" cx="50%" cy="50%" r="36%">
-                <stop offset="0%" stop-color="#6366f1" stop-opacity="0.25"/>
-                <stop offset="100%" stop-color="#0f1117" stop-opacity="0"/>
-              </radialGradient>
-              <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#3730a3"/>
-                <stop offset="42%" stop-color="#6366f1"/>
-                <stop offset="100%" stop-color="#22d3ee"/>
-              </linearGradient>
-              <radialGradient id="glow" cx="24%" cy="20%" r="65%">
-                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.24"/>
-                <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
-              </radialGradient>
-              <radialGradient id="shade" cx="85%" cy="88%" r="60%">
-                <stop offset="0%" stop-color="#0f1117" stop-opacity="0.28"/>
-                <stop offset="100%" stop-color="#0f1117" stop-opacity="0"/>
-              </radialGradient>
-            </defs>
-            <rect width="2732" height="2732" fill="#0f1117"/>
-            <rect width="2732" height="2732" fill="url(#amb)"/>
-            <g transform="translate(1086, 1086) scale(0.546875)">
-              <rect width="1024" height="1024" rx="240" fill="url(#bg)"/>
-              <rect width="1024" height="1024" rx="240" fill="url(#glow)"/>
-              <rect width="1024" height="1024" rx="240" fill="url(#shade)"/>
+            <rect width="2732" height="2732" fill="#111214"/>
+            <g transform="translate(1116, 1116) scale(0.48828125)">
+              <rect width="1024" height="1024" rx="180" fill="#181a1e" stroke="#2c3038" stroke-width="24"/>
               ${fgPaths}
             </g>
           </svg>`;
@@ -218,18 +157,18 @@ jobs:
             await sharp(Buffer.from(fullSvg)).png().toFile('assets/icon-only.png');
             await sharp(Buffer.from(splashSvg)).png().toFile('assets/splash.png');
             await sharp(Buffer.from(splashSvg)).png().toFile('assets/splash-dark.png');
-            console.log('✅ Исходники иконки и splash-экрана готовы!');
+            console.log('Исходники иконки и splash-экрана готовы.');
           })().catch(err => { console.error(err); process.exit(1); });
           NODE_EOF
           fi
 
           npx capacitor-assets generate --android \
-            --iconBackgroundColor '#0f1117' \
-            --iconBackgroundColorDark '#0f1117' \
-            --splashBackgroundColor '#0f1117' \
-            --splashBackgroundColorDark '#0f1117'
+            --iconBackgroundColor '#181a1e' \
+            --iconBackgroundColorDark '#181a1e' \
+            --splashBackgroundColor '#111214' \
+            --splashBackgroundColorDark '#111214'
 
-          # Убираем лишний отступ у фона адаптивной иконки, чтобы градиент заполнял весь значок без рамок
+          # Убираем лишний отступ у фона адаптивной иконки
           if [ -f "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_background.png" ] && [ -f "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png" ]; then
             mkdir -p android/app/src/main/res/mipmap-anydpi-v26
             cat << 'XML_EOF' > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
